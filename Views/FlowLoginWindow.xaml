@@ -1,0 +1,18 @@
+<Window x:Class="AutoVeo.Views.FlowLoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Sign in to Google Flow" Width="1000" Height="780" WindowStartupLocation="CenterOwner" Style="{StaticResource AppWindowStyle}">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0" Padding="16,12">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" x:Name="CancelButton" Content="Cancel" Click="OnCancel" Margin="8,0,0,0" IsCancel="True" />
+                <Button DockPanel.Dock="Right" x:Name="SaveButton" Content="I'm signed in — save session" Click="OnSave"
+                        Style="{StaticResource PrimaryButton}" IsEnabled="False" />
+                <TextBlock x:Name="HintText" TextWrapping="Wrap" VerticalAlignment="Center"
+                           Text="Sign in with your Google account, wait until the Flow project page loads, then click “save session”. Your password is never seen by this app; only the session cookies are kept, encrypted for your Windows user." />
+            </DockPanel>
+        </Border>
+        <wv2:WebView2 x:Name="Browser" />
+    </DockPanel>
+</Window>

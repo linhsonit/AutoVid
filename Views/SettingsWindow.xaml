@@ -1,0 +1,117 @@
+<Window x:Class="AutoVeo.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings" Width="560" SizeToContent="Height" MaxHeight="800" Style="{StaticResource AppWindowStyle}"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="18">
+
+            <TextBlock Text="Connection" FontSize="16" FontWeight="SemiBold" />
+
+            <TextBlock Text="API backend" Style="{StaticResource FieldLabel}" Margin="0,10,0,2" />
+            <ComboBox ItemsSource="{Binding Backends}" SelectedItem="{Binding Backend}" />
+
+            <TextBlock Text="Model ID (any ID your account can call — editable)" Style="{StaticResource FieldLabel}" Margin="0,10,0,2" />
+            <ComboBox IsEditable="True" ItemsSource="{Binding KnownModelIds}" Text="{Binding ModelId, UpdateSourceTrigger=PropertyChanged}" />
+
+            <!-- Gemini API -->
+            <StackPanel Visibility="{Binding ShowApiKey, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Gemini API key (Google AI Studio)" Style="{StaticResource FieldLabel}" Margin="0,10,0,2" />
+                <PasswordBox x:Name="ApiKeyBox" PasswordChanged="OnApiKeyChanged" />
+                <TextBlock Text="A key is already stored (encrypted). Leave blank to keep it." Style="{StaticResource FieldLabel}"
+                           Visibility="{Binding HasStoredApiKey, Converter={StaticResource BoolToVis}}" Margin="0,3,0,0" />
+                <Button Content="Get a free key in Google AI Studio ↗" Command="{Binding OpenApiKeyPageCommand}"
+                        HorizontalAlignment="Left" Margin="0,8,0,0" />
+                <TextBlock Style="{StaticResource FieldLabel}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="Video generation needs a key from a project with billing enabled. Veo on the Gemini API was shut down, so use gemini-omni-1.2-flash here." />
+            </StackPanel>
+
+            <!-- Google Flow (unofficial session) -->
+            <StackPanel Visibility="{Binding IsFlow, Converter={StaticResource BoolToVis}}" Margin="0,10,0,0">
+                <Border Background="{StaticResource WarningTintBrush}" BorderBrush="#55F59E0B" BorderThickness="1" CornerRadius="10" Padding="12,10">
+                    <TextBlock TextWrapping="Wrap" Foreground="#FCD34D"
+                               Text="Unofficial: uses your signed-in Google Flow web session instead of an API key. Flow has no public API and may change without notice; automating it may breach Google's terms. Generation needs the Flow request format (HAR) before it works." />
+                </Border>
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="Sign in to Google Flow…" Command="{Binding SignInFlowCommand}" Style="{StaticResource PrimaryButton}" />
+                    <Button Content="Sign out" Command="{Binding SignOutFlowCommand}" />
+                    <TextBlock Text="{Binding AccountText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Vertex AI -->
+            <StackPanel Visibility="{Binding IsVertex, Converter={StaticResource BoolToVis}}">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="170" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Google Cloud project ID (blank = use service account's)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding ProjectId}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Location" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Location}" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Authentication" Style="{StaticResource FieldLabel}" Margin="0,10,0,2" />
+                <ComboBox ItemsSource="{Binding AvailableAuthModes}" SelectedItem="{Binding AuthMode}" />
+
+                <!-- OAuth -->
+                <StackPanel Visibility="{Binding ShowOAuth, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="OAuth client ID (Desktop app)" Style="{StaticResource FieldLabel}" Margin="0,10,0,2" />
+                    <TextBox Text="{Binding OAuthClientId}" />
+                    <TextBlock Text="OAuth client secret" Style="{StaticResource FieldLabel}" Margin="0,8,0,2" />
+                    <PasswordBox x:Name="ClientSecretBox" PasswordChanged="OnClientSecretChanged" />
+                    <TextBlock Text="A secret is already stored (encrypted). Leave blank to keep it." Style="{StaticResource FieldLabel}"
+                               Visibility="{Binding HasStoredClientSecret, Converter={StaticResource BoolToVis}}" Margin="0,3,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="Sign in with Google" Command="{Binding SignInCommand}" Style="{StaticResource PrimaryButton}"
+                                IsEnabled="{Binding IsSigningIn, Converter={StaticResource InverseBool}}" />
+                        <Button Content="Sign out" Command="{Binding SignOutCommand}" />
+                        <TextBlock Text="{Binding AccountText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Service account -->
+                <StackPanel Visibility="{Binding ShowServiceAccount, Converter={StaticResource BoolToVis}}" Margin="0,10,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Import service-account JSON…" Command="{Binding ImportServiceAccountCommand}" />
+                        <TextBlock Text="{Binding AccountText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                <Button Content="Test connection" Command="{Binding TestConnectionCommand}"
+                        IsEnabled="{Binding IsTesting, Converter={StaticResource InverseBool}}" />
+            </StackPanel>
+            <TextBlock Text="{Binding TestResult}" TextWrapping="Wrap" Margin="0,6,0,0" />
+
+            <TextBlock Text="Generation" FontSize="16" FontWeight="SemiBold" Margin="0,20,0,0" />
+            <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Poll interval (seconds, 2–60)" Style="{StaticResource FieldLabel}" />
+                    <TextBox Text="{Binding PollIntervalSeconds}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Timeout (minutes, 1–60)" Style="{StaticResource FieldLabel}" />
+                    <TextBox Text="{Binding TimeoutMinutes}" />
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="Save" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" Width="90" IsDefault="True" />
+                <Button Content="Cancel" Command="{Binding CancelCommand}" Width="90" Margin="0" IsCancel="True" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

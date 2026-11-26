@@ -1,0 +1,63 @@
+<Window x:Class="AutoVeo.Views.VideoPreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Auto Veo — preview" Background="Black" WindowStyle="None" ResizeMode="NoResize"
+        WindowState="Maximized" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Loaded="OnLoaded" Closed="OnClosed" PreviewKeyDown="OnPreviewKeyDown">
+    <Window.Resources>
+        <Style x:Key="OverlayButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <!-- Video surface: click = play/pause, double-click = close -->
+        <Grid Background="Black" MouseLeftButtonDown="OnSurfaceMouseDown" Cursor="Hand">
+            <MediaElement x:Name="Media" LoadedBehavior="Manual" UnloadedBehavior="Manual"
+                          ScrubbingEnabled="True" Stretch="Uniform" Volume="0.8"
+                          MediaOpened="OnMediaOpened" MediaEnded="OnMediaEnded" MediaFailed="OnMediaFailed" />
+            <Border x:Name="PlayOverlay" Width="96" Height="96" CornerRadius="48" Background="#99000000"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed">
+                <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="40" Foreground="White"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Margin="6,0,0,0" />
+            </Border>
+            <TextBlock x:Name="FailText" Visibility="Collapsed" Foreground="#FCA5A5" FontSize="16" TextWrapping="Wrap"
+                       TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40" />
+        </Grid>
+
+        <!-- Caption -->
+        <Border VerticalAlignment="Top" Background="#99000000" Padding="16,10" IsHitTestVisible="False">
+            <TextBlock x:Name="CaptionText" Foreground="White" FontSize="14" TextTrimming="CharacterEllipsis" />
+        </Border>
+
+        <!-- Transport bar -->
+        <Border VerticalAlignment="Bottom" Background="#CC111827" Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="PlayPauseButton" Style="{StaticResource OverlayButton}" Content="&#xE768;"
+                        ToolTip="Play / Pause (Space)" IsEnabled="False" Click="OnPlayPauseClick" />
+                <TextBlock x:Name="TimeText" Grid.Column="1" Text="00:00 / 00:00" Foreground="White" FontSize="13"
+                           VerticalAlignment="Center" Margin="8,0,14,0" MinWidth="96" />
+                <Slider x:Name="SeekSlider" Grid.Column="2" Minimum="0" Maximum="1" IsEnabled="False" Focusable="False"
+                        IsMoveToPointEnabled="True" VerticalAlignment="Center"
+                        ValueChanged="OnSeekValueChanged"
+                        Thumb.DragStarted="OnSeekDragStarted" Thumb.DragCompleted="OnSeekDragCompleted" />
+                <Button x:Name="MuteButton" Grid.Column="3" Style="{StaticResource OverlayButton}" Content="&#xE767;"
+                        ToolTip="Mute / Unmute (M)" Click="OnMuteClick" Margin="14,0,4,0" />
+                <Button Grid.Column="4" Style="{StaticResource OverlayButton}" Content="&#xE711;"
+                        ToolTip="Close (Esc)" Click="OnCloseClick" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
